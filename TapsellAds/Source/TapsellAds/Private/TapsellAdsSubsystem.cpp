@@ -16,6 +16,8 @@ namespace
 {
 	TWeakObjectPtr<UTapsellAdsSubsystem> GTapsellSubsystem;
 
+	constexpr int32 KindBanner = 3;
+
 	enum ETapsellEvent : int32
 	{
 		EvInitialized = 0,
@@ -28,11 +30,6 @@ namespace
 		EvRewarded = 7,
 		EvInitFailed = 8
 	};
-
-	ETapsellAdType ToAdType(ETapsellFullscreenAdType Type)
-	{
-		return static_cast<ETapsellAdType>(static_cast<uint8>(Type));
-	}
 
 	ETapsellCompletionState ParseCompletion(const FString& Name)
 	{
@@ -218,36 +215,29 @@ void UTapsellAdsSubsystem::FailInit(const FString& Message)
 	OnInitializationFailed.Broadcast(Message);
 }
 
-bool UTapsellAdsSubsystem::Reject(ETapsellAdType AdType, const FString& Id, bool bIsRequest, const FString& Message)
+bool UTapsellAdsSubsystem::Reject(int32 Kind, const FString& Id, bool bIsRequest, const FString& Message)
 {
-	UE_LOG(LogTapsellAds, Warning, TEXT("%s"), *Message);
-	if (bIsRequest)
-	{
-		OnRequestFailed.Broadcast(AdType, Id, Message);
-	}
-	else
-	{
-		OnAdFailed.Broadcast(AdType, Id, Message);
-	}
+	HandleEvent(bIsRequest ? EvRequestFail : EvAdFailed, Kind, Id, Message);
 	return false;
 }
 
-bool UTapsellAdsSubsystem::EnsureReady(ETapsellAdType AdType, const FString& Id, bool bIsRequest)
+bool UTapsellAdsSubsystem::EnsureReady(int32 Kind, const FString& Id, bool bIsRequest)
 {
 	if (Id.IsEmpty())
 	{
-		return Reject(AdType, Id, bIsRequest, bIsRequest ? TEXT("Zone id is empty") : TEXT("Ad id is empty"));
+		return Reject(Kind, Id, bIsRequest, bIsRequest ? TEXT("Zone id is empty") : TEXT("Ad id is empty"));
 	}
 	if (InitState != EInitState::Ready)
 	{
-		return Reject(AdType, Id, bIsRequest, TEXT("Tapsell is not initialized"));
+		return Reject(Kind, Id, bIsRequest, TEXT("Tapsell is not initialized"));
 	}
 	return true;
 }
 
 void UTapsellAdsSubsystem::HandleEvent(int32 Event, int32 Kind, const FString& Id, const FString& Extra)
 {
-	const ETapsellAdType Type = static_cast<ETapsellAdType>(FMath::Clamp(Kind, 0, 3));
+	const bool bBanner = Kind == KindBanner;
+	const ETapsellFullscreenAdType Type = static_cast<ETapsellFullscreenAdType>(FMath::Clamp(Kind, 0, 2));
 	if (IsVerbose())
 	{
 		UE_LOG(LogTapsellAds, Log, TEXT("Event %d kind %d id '%s' extra '%s'"), Event, Kind, *Id, *Extra);
@@ -263,27 +253,32 @@ void UTapsellAdsSubsystem::HandleEvent(int32 Event, int32 Kind, const FString& I
 		FailInit(Extra);
 		break;
 	case EvRequestOk:
-		OnRequestSucceeded.Broadcast(Type, Id, Extra);
+		if (bBanner) { OnBannerRequestSucceeded.Broadcast(Id, Extra); }
+		else { OnRequestSucceeded.Broadcast(Type, Id, Extra); }
 		break;
 	case EvRequestFail:
 		UE_LOG(LogTapsellAds, Warning, TEXT("Ad request failed (zone %s): %s"), *Id, *Extra);
-		OnRequestFailed.Broadcast(Type, Id, Extra);
+		if (bBanner) { OnBannerRequestFailed.Broadcast(Id, Extra); }
+		else { OnRequestFailed.Broadcast(Type, Id, Extra); }
 		break;
 	case EvImpression:
-		OnAdImpression.Broadcast(Type, Id);
+		if (bBanner) { OnBannerImpression.Broadcast(Id); }
+		else { OnAdImpression.Broadcast(Type, Id); }
 		break;
 	case EvClicked:
-		OnAdClicked.Broadcast(Type, Id);
+		if (bBanner) { OnBannerClicked.Broadcast(Id); }
+		else { OnAdClicked.Broadcast(Type, Id); }
 		break;
 	case EvClosed:
-		OnAdClosed.Broadcast(Type, Id, ParseCompletion(Extra));
+		if (!bBanner) { OnAdClosed.Broadcast(Type, Id, ParseCompletion(Extra)); }
 		break;
 	case EvAdFailed:
 		UE_LOG(LogTapsellAds, Warning, TEXT("Ad show failed (%s): %s"), *Id, *Extra);
-		OnAdFailed.Broadcast(Type, Id, Extra);
+		if (bBanner) { OnBannerFailed.Broadcast(Id, Extra); }
+		else { OnAdFailed.Broadcast(Type, Id, Extra); }
 		break;
 	case EvRewarded:
-		OnRewarded.Broadcast(Type, Id);
+		if (!bBanner) { OnRewarded.Broadcast(Type, Id); }
 		break;
 	default:
 		break;
@@ -347,7 +342,7 @@ void UTapsellAdsSubsystem::SetUserConsent(bool bConsent)
 
 void UTapsellAdsSubsystem::RequestAd(ETapsellFullscreenAdType AdType, const FString& ZoneId)
 {
-	if (!EnsureReady(ToAdType(AdType), ZoneId, true))
+	if (!EnsureReady(static_cast<int32>(AdType), ZoneId, true))
 	{
 		return;
 	}
@@ -366,7 +361,7 @@ void UTapsellAdsSubsystem::RequestAd(ETapsellFullscreenAdType AdType, const FStr
 
 void UTapsellAdsSubsystem::ShowAd(ETapsellFullscreenAdType AdType, const FString& AdId)
 {
-	if (!EnsureReady(ToAdType(AdType), AdId, false))
+	if (!EnsureReady(static_cast<int32>(AdType), AdId, false))
 	{
 		return;
 	}
@@ -379,7 +374,7 @@ void UTapsellAdsSubsystem::ShowAd(ETapsellFullscreenAdType AdType, const FString
 		RunAfterLatency([this, Kind, AdId]()
 		{
 			HandleEvent(EvImpression, Kind, AdId, TEXT(""));
-			if (Kind == static_cast<int32>(ETapsellAdType::Rewarded))
+			if (Kind == static_cast<int32>(ETapsellFullscreenAdType::Rewarded))
 			{
 				HandleEvent(EvRewarded, Kind, AdId, TEXT(""));
 			}
@@ -391,7 +386,7 @@ void UTapsellAdsSubsystem::ShowAd(ETapsellFullscreenAdType AdType, const FString
 
 void UTapsellAdsSubsystem::RequestBanner(const FString& ZoneId, ETapsellBannerSize Size)
 {
-	if (!EnsureReady(ETapsellAdType::Banner, ZoneId, true))
+	if (!EnsureReady(KindBanner, ZoneId, true))
 	{
 		return;
 	}
@@ -403,7 +398,7 @@ void UTapsellAdsSubsystem::RequestBanner(const FString& ZoneId, ETapsellBannerSi
 	const int32 Index = static_cast<int32>(Size);
 	if (Index < 0 || Index >= UE_ARRAY_COUNT(Names))
 	{
-		Reject(ETapsellAdType::Banner, ZoneId, true, TEXT("Invalid banner size"));
+		Reject(KindBanner, ZoneId, true, TEXT("Invalid banner size"));
 		return;
 	}
 	TapsellAndroid::RequestBanner(ZoneId, Names[Index]);
@@ -412,7 +407,7 @@ void UTapsellAdsSubsystem::RequestBanner(const FString& ZoneId, ETapsellBannerSi
 	{
 		RunAfterLatency([this, ZoneId]()
 		{
-			HandleEvent(EvRequestOk, static_cast<int32>(ETapsellAdType::Banner), ZoneId, FGuid::NewGuid().ToString(EGuidFormats::Digits));
+			HandleEvent(EvRequestOk, KindBanner, ZoneId, FGuid::NewGuid().ToString(EGuidFormats::Digits));
 		});
 	}
 #endif
@@ -420,7 +415,7 @@ void UTapsellAdsSubsystem::RequestBanner(const FString& ZoneId, ETapsellBannerSi
 
 void UTapsellAdsSubsystem::ShowBanner(const FString& AdId, ETapsellBannerPosition Position)
 {
-	if (!EnsureReady(ETapsellAdType::Banner, AdId, false))
+	if (!EnsureReady(KindBanner, AdId, false))
 	{
 		return;
 	}
@@ -431,7 +426,7 @@ void UTapsellAdsSubsystem::ShowBanner(const FString& AdId, ETapsellBannerPositio
 	{
 		RunAfterLatency([this, AdId]()
 		{
-			HandleEvent(EvImpression, static_cast<int32>(ETapsellAdType::Banner), AdId, TEXT(""));
+			HandleEvent(EvImpression, KindBanner, AdId, TEXT(""));
 		});
 	}
 #endif

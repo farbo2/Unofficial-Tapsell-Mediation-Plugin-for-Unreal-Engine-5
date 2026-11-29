@@ -4,15 +4,6 @@
 #include "TapsellAdsTypes.generated.h"
 
 UENUM(BlueprintType)
-enum class ETapsellAdType : uint8
-{
-	Interstitial = 0,
-	Rewarded = 1,
-	AppOpen = 2,
-	Banner = 3
-};
-
-UENUM(BlueprintType)
 enum class ETapsellFullscreenAdType : uint8
 {
 	Interstitial = 0,

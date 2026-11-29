@@ -3,11 +3,30 @@
 
 	<init>
 		<setStringFromProperty result="TapsellAppKey" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="AppKey" default=""/>
-		<setStringFromProperty result="TapsellSdkVersion" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="SdkVersion" default="1.4.0-alpha04"/>
+		<setStringFromProperty result="TapsellSdkVersion" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="SdkVersion" default="1.4.0-alpha05"/>
 		<setBoolIsEqual result="bNoKey" arg1="$S(TapsellAppKey)" arg2=""/>
 		<if condition="bNoKey">
 			<true>
 				<log text="WARNING: TapsellAds: App Key is empty. Set it in Project Settings > Plugins > Tapsell Ads."/>
+			</true>
+		</if>
+		<setBoolFromProperty result="UseAdMob" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableAdMob" default="false"/>
+		<setBoolFromProperty result="UseUnityAds" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableUnityAds" default="false"/>
+		<setBoolFromProperty result="UseFyber" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableFyber" default="false"/>
+		<setBoolFromProperty result="UseAppLovin" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableAppLovin" default="false"/>
+		<setBoolFromProperty result="UseIronSource" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableIronSource" default="false"/>
+		<setBoolFromProperty result="UseLiftoff" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableLiftoff" default="false"/>
+		<setBoolFromProperty result="UseMintegral" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableMintegral" default="false"/>
+		<setBoolFromProperty result="UseYandex" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableYandex" default="false"/>
+		<setStringFromProperty result="AdMobAppId" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="AdMobAppId" default="ca-app-pub-3940256099942544~3347511713"/>
+		<setBoolIsEqual result="bAdMobTestId" arg1="$S(AdMobAppId)" arg2="ca-app-pub-3940256099942544~3347511713"/>
+		<if condition="UseAdMob">
+			<true>
+				<if condition="bAdMobTestId">
+					<true>
+						<log text="WARNING: TapsellAds: AdMob is enabled with Google's test App ID. Replace it before releasing."/>
+					</true>
+				</if>
 			</true>
 		</if>
 	</init>
@@ -28,7 +47,17 @@
 repositories {
 	maven { url "https://maven.tapsell.ir" }
 }
-
+		</insert>
+		<if condition="UseMintegral">
+			<true>
+				<insert>
+repositories {
+	maven { url "https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea" }
+}
+				</insert>
+			</true>
+		</if>
+		<insert>
 android {
 	defaultConfig {
 		addManifestPlaceholders([TapsellMediationAppKey: "</insert>
@@ -36,7 +65,21 @@ android {
 		<insert>"])
 	}
 }
-
+		</insert>
+		<if condition="UseAdMob">
+			<true>
+				<insert>
+android {
+	defaultConfig {
+		addManifestPlaceholders([TapsellMediationAdmobAdapterSignature: "</insert>
+				<insertValue value="$S(AdMobAppId)"/>
+				<insert>"])
+	}
+}
+				</insert>
+			</true>
+		</if>
+		<insert>
 dependencies {
 	implementation 'ir.tapsell:tapsell:</insert>
 		<insertValue value="$S(TapsellSdkVersion)"/>
@@ -44,8 +87,74 @@ dependencies {
 	implementation 'ir.tapsell.mediation.adapter:legacy:</insert>
 		<insertValue value="$S(TapsellSdkVersion)"/>
 		<insert>'
+		</insert>
+		<if condition="UseAdMob">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:admob:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseUnityAds">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:unityads:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseFyber">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:fyber:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseAppLovin">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:applovin:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseIronSource">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:ironsource:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseLiftoff">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:liftoff:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseMintegral">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:mintegral:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseYandex">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:yandex:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<insert>
 }
-</insert>
+		</insert>
 	</buildGradleAdditions>
 
 	<proguardAdditions>

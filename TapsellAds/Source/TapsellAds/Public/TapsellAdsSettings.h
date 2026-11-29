@@ -18,7 +18,7 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Tapsell")
 	FString AppKey;
 
-	/** Version of ir.tapsell:tapsell and the legacy adapter. Read at build time. */
+	/** Version of ir.tapsell:tapsell and the mediation adapters. Read at build time. */
 	UPROPERTY(Config, EditAnywhere, Category = "Tapsell")
 	FString SdkVersion;
 
@@ -40,4 +40,40 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "Simulation", meta = (ClampMin = "0.0"))
 	float SimulatedLatency;
+
+	/** Adds the AdMob adapter to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableAdMob;
+
+	/** AdMob App ID. The default is Google's public test ID: replace it before releasing. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters", meta = (EditCondition = "bEnableAdMob"))
+	FString AdMobAppId;
+
+	/** Adds the Unity Ads adapter to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableUnityAds;
+
+	/** Adds the Fyber adapter to the Android build. It also adds the location and external storage permissions to the manifest. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableFyber;
+
+	/** Adds the AppLovin adapter to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableAppLovin;
+
+	/** Adds the ironSource adapter to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableIronSource;
+
+	/** Adds the Liftoff adapter to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableLiftoff;
+
+	/** Adds the Mintegral adapter and its Maven repository to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableMintegral;
+
+	/** Adds the Yandex adapter to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableYandex;
 };

@@ -7,13 +7,17 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTapsellInitialized);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTapsellInitializationFailed, const FString&, Message);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FTapsellRequestSucceeded, ETapsellAdType, AdType, const FString&, ZoneId, const FString&, AdId);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FTapsellRequestFailed, ETapsellAdType, AdType, const FString&, ZoneId, const FString&, Message);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTapsellAdEvent, ETapsellAdType, AdType, const FString&, AdId);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FTapsellAdClosed, ETapsellAdType, AdType, const FString&, AdId, ETapsellCompletionState, State);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FTapsellAdFailed, ETapsellAdType, AdType, const FString&, AdId, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FTapsellRequestSucceeded, ETapsellFullscreenAdType, AdType, const FString&, ZoneId, const FString&, AdId);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FTapsellRequestFailed, ETapsellFullscreenAdType, AdType, const FString&, ZoneId, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTapsellAdEvent, ETapsellFullscreenAdType, AdType, const FString&, AdId);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FTapsellAdClosed, ETapsellFullscreenAdType, AdType, const FString&, AdId, ETapsellCompletionState, State);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FTapsellAdFailed, ETapsellFullscreenAdType, AdType, const FString&, AdId, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTapsellBannerRequestSucceeded, const FString&, ZoneId, const FString&, AdId);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTapsellBannerRequestFailed, const FString&, ZoneId, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTapsellBannerEvent, const FString&, AdId);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTapsellBannerFailed, const FString&, AdId, const FString&, Message);
 
-UCLASS()
+UCLASS(BlueprintType)
 class TAPSELLADS_API UTapsellAdsSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
@@ -81,6 +85,21 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Tapsell|Events|Ads")
 	FTapsellAdEvent OnRewarded;
 
+	UPROPERTY(BlueprintAssignable, Category = "Tapsell|Events|Banner")
+	FTapsellBannerRequestSucceeded OnBannerRequestSucceeded;
+
+	UPROPERTY(BlueprintAssignable, Category = "Tapsell|Events|Banner")
+	FTapsellBannerRequestFailed OnBannerRequestFailed;
+
+	UPROPERTY(BlueprintAssignable, Category = "Tapsell|Events|Banner")
+	FTapsellBannerEvent OnBannerImpression;
+
+	UPROPERTY(BlueprintAssignable, Category = "Tapsell|Events|Banner")
+	FTapsellBannerEvent OnBannerClicked;
+
+	UPROPERTY(BlueprintAssignable, Category = "Tapsell|Events|Banner")
+	FTapsellBannerFailed OnBannerFailed;
+
 	static void DispatchNativeEvent(int32 Event, int32 Kind, const FString& Id, const FString& Extra);
 
 private:
@@ -94,8 +113,8 @@ private:
 	enum class EInitState : uint8 { NotStarted, Initializing, Ready, Failed };
 
 	void FailInit(const FString& Message);
-	bool Reject(ETapsellAdType AdType, const FString& Id, bool bIsRequest, const FString& Message);
-	bool EnsureReady(ETapsellAdType AdType, const FString& Id, bool bIsRequest);
+	bool Reject(int32 Kind, const FString& Id, bool bIsRequest, const FString& Message);
+	bool EnsureReady(int32 Kind, const FString& Id, bool bIsRequest);
 
 	EInitState InitState = EInitState::NotStarted;
 };

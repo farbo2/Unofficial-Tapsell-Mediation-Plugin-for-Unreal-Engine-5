@@ -133,6 +133,7 @@ public class TapsellBridge {
 			emit(failEvent, kind, id, "No activity");
 		}
 	}
+
 	private static void finishInit(int generation, boolean success, String message) {
 		if (generation != sInitGeneration.get() || !sInitFinished.compareAndSet(false, true)) {
 			return;
