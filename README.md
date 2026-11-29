@@ -1,34 +1,66 @@
-# Tapsell Ads for Unreal Engine
+# Tapsell Ads for Unreal Engine 5
 
-An **unofficial community plugin** that integrates the Tapsell Mediation SDK into Unreal Engine projects for Android. It exposes ad requests, display controls, and callbacks to Blueprints and C++.
+An **unofficial community plugin** that integrates the [Tapsell Mediation SDK](https://tapsell.ir/) into Unreal Engine projects on Android. It provides a Blueprint-friendly API for requesting and displaying ads, receiving ad events, and optionally enabling mediation adapters for third-party ad networks.
+
+The plugin is designed to keep the ad workflow accessible from Unreal Engine Blueprints while handling the Android SDK integration through a Java bridge.
+
+> **Disclaimer:** This is an independent, unofficial project and is not affiliated with, endorsed by, or supported by Tapsell. Tapsell and the third-party ad networks remain the owners of their respective SDKs and services.
 
 ## Features
 
-- Interstitial ads
-- Rewarded ads
-- App Open ads
-- Banner ads with configurable size and position
-- Blueprint-accessible API and event dispatch
-- Optional initialization at game startup
-- User-consent control
-- Editor and desktop simulation for testing ad-flow logic
+- **Full-screen ads:** Interstitial, Rewarded, and App Open.
+- **Banner ads:** Multiple standard sizes, adaptive size, and configurable screen position.
+- **Blueprint integration:** Request, show, hide, and destroy ads, with Blueprint-assignable callbacks.
+- **Initialization control:** Automatic initialization or manual initialization after your consent flow.
+- **Consent API:** Pass the user's consent state to the Tapsell SDK.
+- **Optional mediation adapters:** Enable only the ad networks needed by your project.
+- **Editor/desktop simulation:** Exercise ad-flow logic without running the Android SDK.
+
+## Supported mediation adapters
+
+The plugin can add the following Tapsell mediation adapter dependencies to the Android Gradle build:
+
+| Ad network | Project setting |
+| --- | --- |
+| Google AdMob | `Enable AdMob` |
+| Unity Ads | `Enable Unity Ads` |
+| Fyber | `Enable Fyber` |
+| AppLovin | `Enable AppLovin` |
+| ironSource | `Enable ironSource` |
+| Liftoff | `Enable Liftoff` |
+| Mintegral | `Enable Mintegral` |
+| Yandex | `Enable Yandex` |
+
+All adapters are **optional** and disabled by default. Enable the networks you intend to use in **Project Settings → Plugins → Tapsell Ads → Adapters**. The plugin adds the corresponding Tapsell mediation adapter dependency during packaging; Mintegral also requires its Maven repository.
+
+Enabling an adapter adds its SDK dependency to the Android project. It does not, by itself, configure your ad-network accounts, create placements, or guarantee that an ad will be served. Complete any required setup in the relevant Tapsell and ad-network dashboards, and verify each network with the SDK versions and accounts used by your project.
+
+### AdMob configuration
+
+When AdMob is enabled, the plugin adds the required AdMob App ID manifest placeholder. The default value is Google's public test App ID:
+
+`ca-app-pub-3940256099942544~3347511713`
+
+Replace it with your own AdMob App ID before releasing your application. The plugin also adds the Android advertising ID permission (`com.google.android.gms.permission.AD_ID`); review your app's advertising ID usage and complete any declarations required by your distribution platform.
+
+### Fyber permissions
+
+The current Fyber adapter integration also adds location and external-storage permissions to the Android manifest. Review the permissions in the packaged manifest and make sure they are appropriate for your application and distribution requirements.
 
 ## Compatibility
 
 | Component | Version / support |
 | --- | --- |
 | Unreal Engine | 5.8 |
-| Target platform for real ads | Android |
-| Tapsell Mediation SDK | `1.4.0-alpha04` by default |
-| Other platforms | Simulated callbacks only, when simulation is enabled |
+| Real ad integration | Android |
+| Default Tapsell Mediation SDK | `1.4.0-alpha05` |
+| Windows, macOS, Linux, and Editor | Simulated callbacks only, when simulation is enabled |
 
-The SDK version can be changed in **Project Settings → Plugins → Tapsell Ads**. The default SDK version is an alpha release; its APIs and behavior may change between releases.
-
-The Android SDK is resolved by Gradle from `https://maven.tapsell.ir` during the Android build. It is not bundled in this repository. Your build environment must be able to access that Maven repository.
+The SDK version can be changed in **Project Settings → Plugins → Tapsell Ads → SDK Version**. The default is an alpha release, so SDK APIs and behavior may change. The plugin resolves the SDK and enabled adapter artifacts through Gradle; they are not bundled in this repository. Your build environment must be able to access the required Maven repositories.
 
 ## Installation
 
-1. Copy the `TapsellAds` directory into your project's `Plugins` directory:
+1. Copy the `TapsellAds` folder into your Unreal project's `Plugins` directory:
 
    ```text
    YourProject/
@@ -36,28 +68,40 @@ The Android SDK is resolved by Gradle from `https://maven.tapsell.ir` during the
        └── TapsellAds/
    ```
 
-2. Open the project in Unreal Engine. If prompted, allow the plugin modules to compile.
-3. Open **Edit → Project Settings → Plugins → Tapsell Ads**.
-4. Set your Tapsell **App Key**.
-5. Package the project for Android.
+2. Open the project in Unreal Engine and allow the plugin to compile if prompted.
+3. Go to **Edit → Project Settings → Plugins → Tapsell Ads**.
+4. Enter your Tapsell **App Key**.
+5. Configure the SDK version and enable the mediation adapters your project needs.
+6. Package and run the project on an Android device.
 
 If the plugin does not appear, close the editor, regenerate project files if applicable, and reopen the project.
 
 ## Configuration
 
-The plugin settings are available under **Project Settings → Plugins → Tapsell Ads**.
+Find the plugin settings under **Project Settings → Plugins → Tapsell Ads**.
+
+### Tapsell settings
 
 | Setting | Description |
 | --- | --- |
-| App Key | Application key obtained from the Tapsell panel. |
-| SDK Version | Maven version used for the Tapsell SDK and legacy mediation adapter. |
+| App Key | Application key from your Tapsell panel. |
+| SDK Version | Maven version used for the Tapsell SDK and mediation adapter artifacts. Defaults to `1.4.0-alpha05`. |
 | Auto Initialize | Initializes the SDK when the Game Instance subsystem starts. Enabled by default. |
-| Init Timeout Seconds | Maximum time to wait for initialization confirmation. Minimum value: 2 seconds. |
-| Verbose Logging | Enables additional plugin and Java bridge logs. |
-| Simulate When Not On Device | Enables simulated ad callbacks outside Android, for example in the editor or on Windows. |
-| Simulated Latency | Delay used by simulated callbacks. |
+| Init Timeout Seconds | Time to wait for initialization confirmation before reporting a timeout. Minimum: 2 seconds. |
+| Verbose Logging | Enables additional plugin and Java bridge logs. Warnings and errors are logged regardless. |
 
-When `Auto Initialize` is disabled, call `Initialize Tapsell` from the **Tapsell Ads Subsystem** yourself. This can be useful when initialization should happen after your consent flow.
+### Simulation settings
+
+| Setting | Description |
+| --- | --- |
+| Simulate When Not On Device | Generates simulated callbacks on non-Android platforms. Enabled by default. |
+| Simulated Latency | Delay before simulated callbacks are dispatched. |
+
+### Adapter settings
+
+Each adapter has an enable/disable setting. All are disabled by default. AdMob also has an **AdMob App ID** setting, which is only relevant when AdMob is enabled.
+
+When **Auto Initialize** is disabled, call `Initialize Tapsell` yourself. This is useful when you need to wait until your application's consent flow has completed before initializing the SDK.
 
 ## Blueprint API
 
@@ -65,15 +109,17 @@ Get the **Tapsell Ads Subsystem** from the Game Instance. With automatic initial
 
 ### Initialization and consent
 
-- `Initialize Tapsell`: Starts SDK initialization.
-- `Is Tapsell Initialized`: Returns whether the subsystem has received initialization confirmation.
-- `Set User Consent`: Passes the consent value to the Tapsell SDK.
-
-`On Initialization Failed` is broadcast if initialization fails or the configured timeout expires. Calling `Initialize Tapsell` again starts a retry attempt. A callback arriving after an attempt has timed out is ignored by that attempt; verify retry behavior with the SDK version used by your project.
+| Function / event | Purpose |
+| --- | --- |
+| `Initialize Tapsell` | Starts SDK initialization. Can be called again after a failure to retry. |
+| `Is Tapsell Initialized` | Returns whether initialization has completed successfully. |
+| `Set User Consent` | Passes the consent value to the Tapsell SDK. |
+| `On Initialized` | Broadcast when the SDK confirms successful initialization. |
+| `On Initialization Failed` | Broadcast when initialization fails or the configured timeout expires. Includes an error message. |
 
 ### Full-screen ads
 
-Supported types:
+Supported ad types:
 
 - `Interstitial`
 - `Rewarded`
@@ -81,24 +127,25 @@ Supported types:
 
 Typical flow:
 
-1. Call `Request Ad` with the ad type and its Zone ID.
-2. Handle `On Request Succeeded` and store the returned Ad ID.
-3. Call `Show Ad` with the same ad type and Ad ID.
-4. Handle impression, click, close, failure, and reward events as needed.
+1. Wait for `On Initialized`.
+2. Call `Request Ad` with the ad type and its Tapsell Zone ID.
+3. Handle `On Request Succeeded` and save the returned Ad ID.
+4. Call `Show Ad` with the same ad type and Ad ID.
+5. Handle impression, click, close, failure, and reward events as needed.
 
-Each returned Ad ID is intended for one display. Request another ad after the current ad has closed.
+Each returned Ad ID is intended to be shown once. Request another ad after the current ad has closed.
 
 ### Banner ads
 
 Typical flow:
 
 1. Call `Request Banner` with the Zone ID and desired banner size.
-2. Handle `On Request Succeeded` and store the returned Ad ID.
+2. Handle `On Banner Request Succeeded` and save the returned Ad ID.
 3. Call `Show Banner` with the Ad ID and desired screen position.
-4. Use `Set Banner Visible` to hide or show the displayed banner.
+4. Use `Set Banner Visible` to hide or show the banner without destroying it.
 5. Call `Destroy Banner` when the banner is no longer needed.
 
-Available banner sizes:
+Available sizes:
 
 - `Banner_300x50`
 - `Banner_320x50`
@@ -125,17 +172,24 @@ The plugin removes its banner views and asks the SDK to destroy active banners w
 
 ## Events
 
+The subsystem exposes the following Blueprint-assignable events:
+
 | Event | Description |
 | --- | --- |
-| `On Initialized` | The SDK reports successful initialization. |
-| `On Initialization Failed` | Initialization fails or times out. Includes an error message. |
-| `On Request Succeeded` | An ad request succeeds. Includes ad type, Zone ID, and Ad ID. |
-| `On Request Failed` | An ad request fails. Includes ad type, Zone ID, and error message. |
-| `On Ad Impression` | An ad impression is reported. |
-| `On Ad Clicked` | An ad click is reported. |
-| `On Ad Closed` | A full-screen ad closes. Includes its completion state. |
-| `On Ad Failed` | Displaying an ad fails. Includes an error message. |
-| `On Rewarded` | A rewarded ad reports that the reward was earned. |
+| `On Initialized` | SDK initialization completed successfully. |
+| `On Initialization Failed` | Initialization failed or timed out. Includes an error message. |
+| `On Request Succeeded` | A full-screen or banner request succeeded. Includes ad type (for full-screen ads), Zone ID, and Ad ID. |
+| `On Request Failed` | A full-screen or banner request failed. Includes ad type (for full-screen ads), Zone ID, and an error message. |
+| `On Ad Impression` | A full-screen ad impression was reported. |
+| `On Ad Clicked` | A full-screen ad click was reported. |
+| `On Ad Closed` | A full-screen ad closed. Includes its completion state. |
+| `On Ad Failed` | Showing a full-screen ad failed. Includes an error message. |
+| `On Rewarded` | A rewarded ad reported that the reward was earned. |
+| `On Banner Request Succeeded` | A banner request succeeded. Includes Zone ID and Ad ID. |
+| `On Banner Request Failed` | A banner request failed. Includes Zone ID and an error message. |
+| `On Banner Impression` | A banner impression was reported. |
+| `On Banner Clicked` | A banner click was reported. |
+| `On Banner Failed` | Showing a banner failed. Includes Ad ID and an error message. |
 
 `On Ad Closed` uses these completion states:
 
@@ -143,44 +197,70 @@ The plugin removes its banner views and asks the SDK to destroy active banners w
 - `Skipped`
 - `Unknown`
 
-The plugin dispatches native SDK events to the Unreal Game Thread before broadcasting Blueprint delegates.
+Native SDK events are dispatched to the Unreal Game Thread before Blueprint delegates are broadcast.
 
 ## Platform simulation
 
-Real Tapsell ads are supported on Android only. On other platforms, enable `Simulate When Not On Device` to test application flow without contacting the Tapsell SDK.
+Real Tapsell ads are supported on Android only. On other platforms, enable **Simulate When Not On Device** to test your application's ad flow in the Editor or desktop builds.
 
-Simulation generates placeholder request IDs and simulated callbacks. It does **not** display ads, validate Zone IDs, or verify your Tapsell account configuration.
+Simulation generates placeholder request IDs and simulated callbacks. It does **not** display ads, validate Zone IDs, contact mediation networks, or verify your Tapsell or ad-network account configuration.
 
-## Android notes
+## Android build notes
 
-- The plugin adds the `com.google.android.gms.permission.AD_ID` permission to the Android manifest.
-- Review your app's advertising ID usage and complete the relevant Google Play Console declarations for your app.
+- Gradle downloads the Tapsell SDK and enabled mediation adapters from their Maven repositories during the Android build.
+- The default Tapsell Maven repository is `https://maven.tapsell.ir`.
+- Enabling Mintegral adds `https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea`.
+- The plugin adds `com.google.android.gms.permission.AD_ID` to the Android manifest.
+- The plugin sets Tapsell mediation auto-initialization to `false`; initialization is controlled through the plugin's initialization flow.
 - Ensure the App Key and Zone IDs belong to the application configured in your Tapsell account.
-- Gradle must be able to download the configured SDK artifacts from the Tapsell Maven repository.
+- Check the final merged Android manifest when enabling adapters that add permissions or manifest entries.
 - `Set User Consent`, `Set Banner Visible`, and `Destroy Banner` do not expose Blueprint completion events. Java-side exceptions are written to Android logcat.
-- Enable `Verbose Logging` when diagnosing initialization and ad callback issues. The Java bridge uses the `TapsellBridge` log tag.
+- Enable **Verbose Logging** when diagnosing initialization or ad callback issues. The Java bridge uses the `TapsellBridge` log tag.
 
 ## Troubleshooting
 
+**The plugin does not appear in Unreal Engine**
+
+- Confirm that the `TapsellAds` folder is inside your project's `Plugins` directory.
+- Close the editor, regenerate project files if applicable, and reopen the project.
+- Check the Unreal build output for compilation errors.
+
+**Android packaging fails while resolving dependencies**
+
+- Confirm that the build machine can access `maven.tapsell.ir`.
+- If Mintegral is enabled, confirm access to its Maven repository as well.
+- Check that the configured SDK version and enabled adapter artifacts are available.
+
 **Initialization fails**
 
-- Confirm that the App Key is set in Project Settings.
-- Check that the Android build can access `maven.tapsell.ir`.
-- Enable `Verbose Logging` and inspect Android logcat.
-- Confirm that the SDK version configured in the plugin is available in the Maven repository.
+- Confirm that the App Key is set correctly in Project Settings.
+- Enable Verbose Logging and inspect Android logcat.
+- Confirm that the configured SDK version is available and that the device has the required network access.
 
 **Ad requests fail**
 
-- Confirm that initialization completed before requesting an ad.
-- Check that the Zone ID matches the ad format and application in the Tapsell panel.
+- Make sure initialization completed before requesting an ad.
+- Verify that the Zone ID belongs to the correct application and ad format in your Tapsell panel.
 - Inspect `On Request Failed` and Android logcat for the reported error.
 
 **No ads appear outside Android**
 
-- This is expected unless simulation is enabled. Simulation only exercises callback flow and does not render ads.
+- This is expected. Simulation tests callback flow only and does not render ads or contact ad networks.
+
+## Contributing and issue reports
+
+Bug reports, compatibility feedback, and contributions are welcome. When reporting an issue, include:
+
+- Unreal Engine version
+- Android version and device model
+- Tapsell SDK version configured in Project Settings
+- Enabled mediation adapters
+- Relevant Unreal build output and Android logcat messages
+
+Do not include private App Keys, AdMob App IDs tied to production accounts, or other credentials in public issue reports.
 
 ## License
 
-This plugin's source code is distributed under the MIT License. See [LICENSE](LICENSE).
+The plugin source code is distributed under the [MIT License](LICENSE).
 
-The Tapsell SDK and its dependencies are third-party software and remain subject to their respective licenses and terms.
+The Tapsell SDK, mediation adapters, and third-party network SDKs are separate third-party components and remain subject to their respective licenses and terms.
