@@ -4,8 +4,6 @@ An **unofficial community plugin** that integrates the [Tapsell Mediation SDK](h
 
 The plugin is designed to keep the ad workflow accessible from Unreal Engine Blueprints while handling the Android SDK integration through a Java bridge.
 
-> **Disclaimer:** This is an independent, unofficial project and is not affiliated with, endorsed by, or supported by Tapsell. Tapsell and the third-party ad networks remain the owners of their respective SDKs and services.
-
 ## Features
 
 - **Full-screen ads:** Interstitial, Rewarded, and App Open.
@@ -15,6 +13,14 @@ The plugin is designed to keep the ad workflow accessible from Unreal Engine Blu
 - **Consent API:** Pass the user's consent state to the Tapsell SDK.
 - **Optional mediation adapters:** Enable only the ad networks needed by your project.
 - **Editor/desktop simulation:** Exercise ad-flow logic without running the Android SDK.
+
+## Video tutorial
+
+Watch the YouTube tutorial for a walkthrough of implementing Tapsell ads in Unreal Engine:
+
+[![Tapsell Ads for Unreal Engine 5 - Implementation Tutorial](https://img.youtube.com/vi/cjF-b1CdvOg/hqdefault.jpg)](https://youtu.be/cjF-b1CdvOg)
+
+[Watch the implementation tutorial on YouTube](https://youtu.be/cjF-b1CdvOg)
 
 ## Supported mediation adapters
 
