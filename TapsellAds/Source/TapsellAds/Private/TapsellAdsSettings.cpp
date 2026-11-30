@@ -16,5 +16,7 @@ UTapsellAdsSettings::UTapsellAdsSettings()
 	, bEnableLiftoff(false)
 	, bEnableMintegral(false)
 	, bEnableYandex(false)
+	, bEnableWortise(false)
+	, bEnableChartboost(false)
 {
 }

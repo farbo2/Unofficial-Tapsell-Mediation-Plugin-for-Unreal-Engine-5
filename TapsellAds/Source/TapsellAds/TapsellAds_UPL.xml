@@ -18,6 +18,8 @@
 		<setBoolFromProperty result="UseLiftoff" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableLiftoff" default="false"/>
 		<setBoolFromProperty result="UseMintegral" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableMintegral" default="false"/>
 		<setBoolFromProperty result="UseYandex" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableYandex" default="false"/>
+		<setBoolFromProperty result="UseWortise" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableWortise" default="false"/>
+		<setBoolFromProperty result="UseChartboost" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="bEnableChartboost" default="false"/>
 		<setStringFromProperty result="AdMobAppId" ini="Engine" section="/Script/TapsellAds.TapsellAdsSettings" property="AdMobAppId" default="ca-app-pub-3940256099942544~3347511713"/>
 		<setBoolIsEqual result="bAdMobTestId" arg1="$S(AdMobAppId)" arg2="ca-app-pub-3940256099942544~3347511713"/>
 		<if condition="UseAdMob">
@@ -53,6 +55,26 @@ repositories {
 				<insert>
 repositories {
 	maven { url "https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea" }
+}
+				</insert>
+			</true>
+		</if>
+		<if condition="UseWortise">
+			<true>
+				<insert>
+repositories {
+	maven { url "https://maven.wortise.com/artifactory/public" }
+}
+				</insert>
+			</true>
+		</if>
+		<if condition="UseChartboost">
+			<true>
+				<insert>
+repositories {
+	maven { url "https://cboost.jfrog.io/artifactory/chartboost-mediation" }
+	maven { url "https://cboost.jfrog.io/artifactory/chartboost-ads" }
+	maven { url "https://cboost.jfrog.io/artifactory/chartboost-core" }
 }
 				</insert>
 			</true>
@@ -147,6 +169,22 @@ dependencies {
 		<if condition="UseYandex">
 			<true>
 				<insert>	implementation 'ir.tapsell.mediation.adapter:yandex:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseWortise">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:wortise:</insert>
+			<insertValue value="$S(TapsellSdkVersion)"/>
+				<insert>'
+				</insert>
+			</true>
+		</if>
+		<if condition="UseChartboost">
+			<true>
+				<insert>	implementation 'ir.tapsell.mediation.adapter:chartboost:</insert>
 			<insertValue value="$S(TapsellSdkVersion)"/>
 				<insert>'
 				</insert>

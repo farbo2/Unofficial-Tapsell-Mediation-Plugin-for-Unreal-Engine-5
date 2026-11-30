@@ -76,4 +76,12 @@ public:
 	/** Adds the Yandex adapter to the Android build. */
 	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
 	bool bEnableYandex;
+
+	/** Adds the Wortise adapter and its Maven repository to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableWortise;
+
+	/** Adds the Chartboost adapter and its Maven repositories to the Android build. */
+	UPROPERTY(Config, EditAnywhere, Category = "Adapters")
+	bool bEnableChartboost;
 };
