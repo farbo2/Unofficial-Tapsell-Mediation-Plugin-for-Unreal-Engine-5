@@ -18,7 +18,7 @@ The plugin is designed to keep the ad workflow accessible from Unreal Engine Blu
 
 Watch the YouTube tutorial for a walkthrough of implementing Tapsell ads in Unreal Engine:
 
-[![Tapsell Ads for Unreal Engine 5 - Implementation Tutorial](https://img.youtube.com/vi/cjF-b1CdvOg/hqdefault.jpg)](https://youtu.be/cjF-b1CdvOg)
+[![Tapsell Ads for Unreal Engine 5 - Implementation Tutorial](https://img.youtube.com/vi/cjF-b1CdvOg/maxresdefault.jpg)](https://youtu.be/cjF-b1CdvOg)
 
 [Watch the implementation tutorial on YouTube](https://youtu.be/cjF-b1CdvOg)
 
