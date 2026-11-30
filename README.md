@@ -11,14 +11,14 @@ The plugin is designed to keep the ad workflow accessible from Unreal Engine Blu
 - **Blueprint integration:** Request, show, hide, and destroy ads, with Blueprint-assignable callbacks.
 - **Initialization control:** Automatic initialization or manual initialization after your consent flow.
 - **Consent API:** Pass the user's consent state to the Tapsell SDK.
-- **Optional mediation adapters:** Enable only the ad networks needed by your project.
+- **Optional mediation adapters:** Google AdMob, Unity Ads, Fyber, AppLovin, ironSource, Liftoff, Mintegral, Yandex, Wortise, and Chartboost.
 - **Editor/desktop simulation:** Exercise ad-flow logic without running the Android SDK.
 
 ## Video tutorial
 
 Watch the YouTube tutorial for a walkthrough of implementing Tapsell ads in Unreal Engine:
 
-[![Tapsell Ads for Unreal Engine 5 - Implementation Tutorial](https://img.youtube.com/vi/cjF-b1CdvOg/maxresdefault.jpg)](https://youtu.be/cjF-b1CdvOg)
+<a href="https://youtu.be/cjF-b1CdvOg"><img src="https://img.youtube.com/vi/cjF-b1CdvOg/maxresdefault.jpg" alt="Tapsell Ads for Unreal Engine 5 - Implementation Tutorial" width="100%" /></a>
 
 [Watch the implementation tutorial on YouTube](https://youtu.be/cjF-b1CdvOg)
 
@@ -36,8 +36,10 @@ The plugin can add the following Tapsell mediation adapter dependencies to the A
 | Liftoff | `Enable Liftoff` |
 | Mintegral | `Enable Mintegral` |
 | Yandex | `Enable Yandex` |
+| Wortise | `Enable Wortise` |
+| Chartboost | `Enable Chartboost` |
 
-All adapters are **optional** and disabled by default. Enable the networks you intend to use in **Project Settings → Plugins → Tapsell Ads → Adapters**. The plugin adds the corresponding Tapsell mediation adapter dependency during packaging; Mintegral also requires its Maven repository.
+All adapters are **optional** and disabled by default. Enable the networks you intend to use in **Project Settings → Plugins → Tapsell Ads → Adapters**. The plugin adds the corresponding Tapsell mediation adapter dependency during packaging. Mintegral and Wortise each require an additional Maven repository, while Chartboost requires three additional Maven repositories.
 
 Enabling an adapter adds its SDK dependency to the Android project. It does not, by itself, configure your ad-network accounts, create placements, or guarantee that an ad will be served. Complete any required setup in the relevant Tapsell and ad-network dashboards, and verify each network with the SDK versions and accounts used by your project.
 
@@ -234,7 +236,9 @@ Simulation generates placeholder request IDs and simulated callbacks. It does **
 **Android packaging fails while resolving dependencies**
 
 - Confirm that the build machine can access `maven.tapsell.ir`.
-- If Mintegral is enabled, confirm access to its Maven repository as well.
+- If Mintegral is enabled, confirm access to `https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea`.
+- If Wortise is enabled, confirm access to `https://maven.wortise.com/artifactory/public`.
+- If Chartboost is enabled, confirm access to its Maven repositories: `https://cboost.jfrog.io/artifactory/chartboost-mediation`, `https://cboost.jfrog.io/artifactory/chartboost-ads`, and `https://cboost.jfrog.io/artifactory/chartboost-core`.
 - Check that the configured SDK version and enabled adapter artifacts are available.
 
 **Initialization fails**
